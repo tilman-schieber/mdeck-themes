@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mdeck themes</title>
+<link rel="canonical" href="https://mdeck.tilmans.ch/themes/">
 <meta name="description" content="Themes and palettes for mdeck slide decks: try each one on a sample deck, light and dark, and install it with one command.">
 <style>
   :root {
     color-scheme: light dark;
     --bg: #f6f5f2; --panel: #ffffff; --ink: #1b1b1b; --soft: #4a4a4a; --muted: #737373;
-    --rule: #e3e1dc; --hover: #efede8; --accent: #2457c5; --accent-ink: #ffffff; --stage: #e9e7e2;
+    --rule: #e3e1dc; --hover: #efede8; --accent: #0f766e; --accent-ink: #ffffff; --stage: #e9e7e2;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #121212; --panel: #1b1b1b; --ink: #ededed; --soft: #c4c4c4; --muted: #8f8f8f;
-      --rule: #2c2c2c; --hover: #242424; --accent: #7aa7ff; --accent-ink: #0d1626; --stage: #0b0b0b; }
+      --rule: #2c2c2c; --hover: #242424; --accent: #2dd4bf; --accent-ink: #04211d; --stage: #0b0b0b; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -54,6 +55,8 @@
   .btn { appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 5px 11px; font: inherit; font-size: 14px; cursor: pointer; }
   .btn:hover { background: var(--hover); }
   .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .use { display: inline-block; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); text-decoration: none; }
+  .use:hover { background: var(--accent); filter: brightness(.93); }
   .group { display: inline-flex; align-items: center; gap: 4px; }
   .count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; min-width: 6.5em; text-align: center; }
   .palettes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
@@ -104,8 +107,8 @@
 <body>
 <header>
   <h1>mdeck themes</h1>
-  <p>Try every theme and palette for <a href="https://github.com/tilman-schieber/mdeck">mdeck</a> on a sample deck, light and dark. Those that come with mdeck work right away; the others are one command away.</p>
-  <nav><a href="https://gh.tschieber.de/mdeck/theme-repository.html">How to install</a><a href="https://github.com/tilman-schieber/mdeck-themes">Add your own</a></nav>
+  <p>Try every theme and palette for <a href="https://github.com/tilman-schieber/mdeck">mdeck</a> on a sample deck, light and dark. Use one in the editor with a click, or install it for the command line.</p>
+  <nav><a href="https://mdeck.tilmans.ch/">Home</a><a href="https://app.mdeck.tilmans.ch/">Editor</a><a href="https://mdeck.tilmans.ch/docs/">Guides</a><a href="https://mdeck.tilmans.ch/docs/theme-repository.html">How to install</a><a href="https://github.com/tilman-schieber/mdeck-themes">Add your own</a></nav>
 </header>
 <div class="layout">
   <aside class="themes" aria-label="Themes"><div class="head"><h2>Themes</h2><div class="sort" role="group" aria-label="Order of the themes"><button class="btn" id="by-style" aria-pressed="false">By style</button><button class="btn" id="by-name" aria-pressed="false">A–Z</button></div></div><div id="themes"></div></aside>
@@ -203,6 +206,8 @@
     // What comes with mdeck needs no install; a theme brings its default
     // palette along, so another palette is installed on its own.
     const installs = [...(!t.builtIn ? [`mdeck themes install ${t.id}`] : []), ...(!p.builtIn && p.id !== t.palette ? [`mdeck palettes install ${p.id}`] : [])]
+    // The editor asks before it changes anything (mdeck's browser/DeckMenu.jsx).
+    const inEditor = `https://app.mdeck.tilmans.ch/editor.html?${new URLSearchParams({ theme: t.id, ...(p.id !== t.palette ? { palette: p.id } : {}), ...(appearance !== t.appearance ? { appearance } : {}) })}`
     const changed = Object.entries(state.params).filter(([name]) => t.params?.[name])
     const offered = settingsOf(t)
     const settings = ['---', `theme: ${t.id}`, ...(p.id !== t.palette ? [`palette: ${p.id}`] : []), ...(appearance !== t.appearance ? [`appearance: ${appearance}`] : []),
@@ -221,7 +226,8 @@
       <div>${offered.length ? `<details class="settings-box" id="settings-box"${state.settingsOpen ? ' open' : ''}><summary>Settings <small>(${offered.length})</small></summary>
           <div class="settings" id="settings">${offered.map(([name, def]) => control(name, def)).join('')}
           <button class="btn reset" id="reset-settings"${changed.length ? '' : ' hidden'}>The theme's own</button></div></details>` : ''}
-        <h3>Install</h3>${installs.length ? copyable(installs.join('\n')) : '<p class="note">Comes with mdeck: nothing to install.</p>'}
+        <h3>In your browser</h3><p><a class="btn use" href="${esc(inEditor)}" target="_blank" rel="noopener">Use in the editor</a></p>
+        <h3>With the command line</h3>${installs.length ? copyable(installs.join('\n')) : '<p class="note">Comes with mdeck: nothing to install.</p>'}
         <h3>At the top of the slide file</h3><div id="snippet">${copyable(settings)}</div>
         ${installs.length ? `<p class="note">Needs mdeck ${esc((t.mdeck ?? '').replace(/^>=\s*/, '') || looks.mdeck.split('.')[0])} or newer (<code>npm install -g mdeck</code>). This installs it for every deck; add a slide file to put it beside one deck.</p>` : ''}</div>`
 
